@@ -1,0 +1,1238 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinay Salon - Premium 3D Experience</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --gold: #D4AF37;
+  --gold-light: #F4E4BA;
+  --dark: #1a1a2e;
+  --darker: #0f0f1a;
+  --accent: #e94560;
+  --light: #f5f5f5;
+  --glass: rgba(255,255,255,0.08);
+  --glass-border: rgba(212,175,55,0.3);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--darker);
+  color: #fff;
+  overflow-x: hidden;
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--darker); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+#three-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* NAV */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 15px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: all 0.4s ease;
+  background: transparent;
+}
+.navbar.scrolled {
+  background: rgba(15,15,26,0.95);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 2px 30px rgba(0,0,0,0.5);
+  padding: 10px 40px;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), #fff, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  cursor: pointer; text-decoration: none;
+}
+.nav-logo span { color: var(--accent); -webkit-text-fill-color: var(--accent); }
+.nav-links { display: flex; gap: 30px; align-items: center; }
+.nav-links a {
+  color: #ccc; text-decoration: none; font-size: 14px;
+  font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+  transition: all 0.3s; position: relative; padding: 5px 0;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -2px; left: 0;
+  width: 0; height: 2px; background: var(--gold); transition: 0.3s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.nav-btn {
+  background: linear-gradient(135deg, var(--gold), #b8941f);
+  color: var(--dark); border: none; padding: 10px 24px;
+  border-radius: 30px; font-weight: 700; font-size: 13px;
+  cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+  transition: all 0.3s; box-shadow: 0 4px 20px rgba(212,175,55,0.3);
+}
+.nav-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(212,175,55,0.5); }
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; }
+.hamburger span { width: 28px; height: 2px; background: var(--gold); transition: 0.3s; }
+
+/* HERO */
+.hero {
+  position: relative; height: 100vh; display: flex;
+  align-items: center; justify-content: center;
+  text-align: center; z-index: 1;
+}
+.hero-content { max-width: 800px; padding: 20px; }
+.hero-badge {
+  display: inline-block; padding: 8px 24px;
+  border: 1px solid var(--glass-border); border-radius: 30px;
+  background: var(--glass); backdrop-filter: blur(10px);
+  font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 20px;
+  animation: fadeInDown 1s ease;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 8vw, 90px);
+  font-weight: 900; line-height: 1.1;
+  background: linear-gradient(135deg, #fff 0%, var(--gold) 50%, #fff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: fadeInUp 1s ease 0.3s both;
+}
+.hero p {
+  font-size: 18px; color: #aaa; margin: 20px 0 30px;
+  font-weight: 300; letter-spacing: 1px;
+  animation: fadeInUp 1s ease 0.6s both;
+}
+.hero-buttons {
+  display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;
+  animation: fadeInUp 1s ease 0.9s both;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold), #b8941f);
+  color: var(--dark); border: none; padding: 14px 36px;
+  border-radius: 30px; font-weight: 700; font-size: 14px;
+  cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+  transition: all 0.3s; box-shadow: 0 4px 25px rgba(212,175,55,0.3);
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 35px rgba(212,175,55,0.5); }
+.btn-secondary {
+  background: transparent; color: #fff;
+  border: 2px solid var(--gold); padding: 14px 36px;
+  border-radius: 30px; font-weight: 700; font-size: 14px;
+  cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+  transition: all 0.3s;
+}
+.btn-secondary:hover { background: var(--gold); color: var(--dark); }
+.scroll-indicator {
+  position: absolute; bottom: 30px; left: 50%;
+  transform: translateX(-50%);
+  animation: bounce 2s infinite;
+}
+.scroll-indicator i { color: var(--gold); font-size: 24px; }
+
+/* SECTIONS */
+.section {
+  position: relative; z-index: 1;
+  padding: 100px 40px; max-width: 1400px; margin: 0 auto;
+}
+.section-header {
+  text-align: center; margin-bottom: 60px;
+}
+.section-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 5vw, 50px);
+  font-weight: 900; margin-bottom: 15px;
+  background: linear-gradient(135deg, #fff, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.section-header p {
+  color: #888; font-size: 16px; max-width: 600px; margin: 0 auto;
+  font-weight: 300; letter-spacing: 1px;
+}
+.section-line {
+  width: 60px; height: 3px; background: var(--gold);
+  margin: 20px auto 0; border-radius: 2px;
+}
+
+/* FEATURES */
+.features-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 30px; margin-top: 50px;
+}
+.feature-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 40px 30px;
+  text-align: center; transition: all 0.4s;
+  backdrop-filter: blur(10px); cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, rgba(212,175,55,0.1), transparent);
+  opacity: 0; transition: 0.4s;
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 60px rgba(212,175,55,0.15);
+  border-color: var(--gold);
+}
+.feature-icon {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.05));
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px; font-size: 32px; color: var(--gold);
+  border: 2px solid var(--glass-border);
+}
+.feature-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; margin-bottom: 12px; color: #fff;
+}
+.feature-card p { color: #999; font-size: 14px; line-height: 1.7; }
+
+/* HAIRSTYLES */
+.hairstyles-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+}
+.hairstyle-card {
+  position: relative; border-radius: 20px; overflow: hidden;
+  height: 400px; cursor: pointer; group: true;
+}
+.hairstyle-card .card-bg {
+  width: 100%; height: 100%;
+  object-fit: cover; transition: transform 0.6s;
+}
+.hairstyle-card:hover .card-bg { transform: scale(1.1); }
+.hairstyle-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.9));
+  padding: 30px 20px 20px; transform: translateY(20px);
+  transition: 0.4s;
+}
+.hairstyle-card:hover .hairstyle-overlay { transform: translateY(0); }
+.hairstyle-overlay h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; color: var(--gold);
+}
+.hairstyle-overlay p { color: #ccc; font-size: 13px; margin-top: 5px; }
+.hairstyle-price {
+  display: inline-block; margin-top: 10px;
+  background: var(--gold); color: var(--dark);
+  padding: 5px 15px; border-radius: 20px;
+  font-weight: 700; font-size: 14px;
+}
+.hairstyle-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #2a1a3e, #1a2a3e);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px; color: rgba(212,175,55,0.2);
+}
+
+/* PRICING */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+}
+.pricing-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px; padding: 40px 30px;
+  text-align: center; transition: all 0.4s;
+  backdrop-filter: blur(10px); position: relative;
+}
+.pricing-card.featured {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+  transform: scale(1.05);
+}
+.pricing-card.featured .pricing-badge {
+  position: absolute; top: -1px; right: 30px;
+  background: var(--gold); color: var(--dark);
+  padding: 6px 16px; border-radius: 0 0 10px 10px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.pricing-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(212,175,55,0.1); }
+.pricing-card.featured:hover { transform: scale(1.05) translateY(-5px); }
+.pricing-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; color: var(--gold); margin-bottom: 10px;
+}
+.pricing-card .price {
+  font-size: 48px; font-weight: 900;
+  background: linear-gradient(135deg, #fff, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin: 15px 0;
+}
+.pricing-card .price span { font-size: 18px; font-weight: 400; }
+.pricing-card ul { list-style: none; margin: 25px 0; }
+.pricing-card ul li {
+  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: #bbb; font-size: 14px;
+}
+.pricing-card ul li i { color: var(--gold); margin-right: 10px; }
+.pricing-btn {
+  width: 100%; padding: 14px; border: 2px solid var(--gold);
+  background: transparent; color: var(--gold);
+  border-radius: 30px; font-weight: 700; font-size: 14px;
+  cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+  transition: 0.3s;
+}
+.pricing-btn:hover, .pricing-card.featured .pricing-btn {
+  background: var(--gold); color: var(--dark);
+}
+
+/* APPOINTMENT */
+.appointment-container {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 40px; align-items: start;
+}
+.appointment-info {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px; padding: 40px;
+  backdrop-filter: blur(10px);
+}
+.appointment-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; color: var(--gold); margin-bottom: 20px;
+}
+.appointment-info p { color: #999; line-height: 1.8; margin-bottom: 20px; }
+.info-items { display: flex; flex-direction: column; gap: 15px; }
+.info-item {
+  display: flex; align-items: center; gap: 15px;
+  padding: 15px; background: rgba(255,255,255,0.03);
+  border-radius: 12px; transition: 0.3s;
+}
+.info-item:hover { background: rgba(212,175,55,0.1); }
+.info-item i { color: var(--gold); font-size: 20px; width: 30px; text-align: center; }
+.info-item span { color: #ccc; font-size: 14px; }
+
+.appointment-form {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px; padding: 40px;
+  backdrop-filter: blur(10px);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+.form-group { margin-bottom: 15px; }
+.form-group label {
+  display: block; margin-bottom: 8px;
+  font-size: 13px; color: var(--gold);
+  text-transform: uppercase; letter-spacing: 1px; font-weight: 500;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 14px 18px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; color: #fff; font-size: 14px;
+  font-family: 'Poppins', sans-serif; transition: 0.3s;
+  outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(212,175,55,0.1);
+}
+.form-group select option { background: var(--dark); color: #fff; }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.submit-btn {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--gold), #b8941f);
+  color: var(--dark); border: none; border-radius: 30px;
+  font-weight: 700; font-size: 15px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 2px;
+  transition: 0.3s; box-shadow: 0 4px 25px rgba(212,175,55,0.3);
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 35px rgba(212,175,55,0.5); }
+
+/* LOCATION */
+.location-container {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+}
+.map-container {
+  border-radius: 24px; overflow: hidden;
+  border: 1px solid var(--glass-border);
+  height: 400px; position: relative;
+}
+.map-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a2a3e, #2a1a3e);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 15px;
+}
+.map-placeholder i { font-size: 60px; color: var(--gold); }
+.map-placeholder p { color: #888; font-size: 14px; }
+.location-details {
+  display: flex; flex-direction: column; gap: 20px;
+}
+.location-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px; padding: 25px;
+  backdrop-filter: blur(10px);
+  transition: 0.3s; cursor: pointer;
+}
+.location-card:hover {
+  border-color: var(--gold);
+  transform: translateX(5px);
+}
+.location-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; color: var(--gold); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.location-card p { color: #999; font-size: 14px; line-height: 1.6; }
+
+/* LOGIN MODAL */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8); z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.3s ease;
+}
+.modal {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px; padding: 50px 40px;
+  width: 90%; max-width: 420px;
+  position: relative; animation: scaleIn 0.3s ease;
+}
+.modal-close {
+  position: absolute; top: 15px; right: 20px;
+  background: none; border: none; color: #888;
+  font-size: 24px; cursor: pointer; transition: 0.3s;
+}
+.modal-close:hover { color: var(--gold); }
+.modal h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px; text-align: center;
+  background: linear-gradient(135deg, #fff, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 5px;
+}
+.modal .subtitle {
+  text-align: center; color: #888; font-size: 14px;
+  margin-bottom: 30px;
+}
+.modal-tabs {
+  display: flex; gap: 0; margin-bottom: 30px;
+  background: rgba(255,255,255,0.05); border-radius: 12px; padding: 4px;
+}
+.modal-tab {
+  flex: 1; padding: 10px; border: none; background: transparent;
+  color: #888; font-weight: 600; font-size: 13px;
+  cursor: pointer; border-radius: 10px; transition: 0.3s;
+  text-transform: uppercase; letter-spacing: 1px;
+  font-family: 'Poppins', sans-serif;
+}
+.modal-tab.active {
+  background: var(--gold); color: var(--dark);
+}
+.social-login {
+  display: flex; gap: 10px; margin-bottom: 20px;
+}
+.social-btn {
+  flex: 1; padding: 12px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05); color: #fff;
+  font-size: 18px; cursor: pointer; transition: 0.3s;
+  display: flex; align-items: center; justify-content: center;
+}
+.social-btn:hover { border-color: var(--gold); background: rgba(212,175,55,0.1); }
+.divider {
+  display: flex; align-items: center; gap: 15px; margin-bottom: 20px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+.divider span { color: #666; font-size: 12px; text-transform: uppercase; }
+
+/* REVIEWS */
+.reviews-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 25px;
+}
+.review-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 30px;
+  backdrop-filter: blur(10px); transition: 0.3s;
+}
+.review-card:hover { border-color: var(--gold); transform: translateY(-5px); }
+.review-stars { color: var(--gold); margin-bottom: 15px; font-size: 16px; }
+.review-text { color: #bbb; font-size: 14px; line-height: 1.8; margin-bottom: 20px; font-style: italic; }
+.reviewer {
+  display: flex; align-items: center; gap: 12px;
+}
+.reviewer-avatar {
+  width: 45px; height: 45px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), #b8941f);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: var(--dark); font-size: 16px;
+}
+.reviewer-info h4 { font-size: 15px; color: #fff; }
+.reviewer-info p { font-size: 12px; color: #888; }
+
+/* FOOTER */
+.footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding: 60px 40px 30px;
+  background: rgba(0,0,0,0.3);
+}
+.footer-grid {
+  max-width: 1400px; margin: 0 auto;
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px; margin-bottom: 40px;
+}
+.footer-brand h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; color: var(--gold); margin-bottom: 15px;
+}
+.footer-brand p { color: #888; font-size: 14px; line-height: 1.8; }
+.footer-socials { display: flex; gap: 12px; margin-top: 20px; }
+.footer-socials a {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  color: #888; font-size: 16px; transition: 0.3s; text-decoration: none;
+}
+.footer-socials a:hover { border-color: var(--gold); color: var(--gold); }
+.footer-col h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; color: var(--gold); margin-bottom: 20px;
+}
+.footer-col a {
+  display: block; color: #888; text-decoration: none;
+  font-size: 14px; padding: 5px 0; transition: 0.3s;
+}
+.footer-col a:hover { color: var(--gold); padding-left: 5px; }
+.footer-bottom {
+  max-width: 1400px; margin: 0 auto;
+  padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px;
+}
+.footer-bottom p { color: #666; font-size: 13px; }
+.footer-bottom p span { color: var(--gold); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 30px; right: 30px;
+  background: linear-gradient(135deg, var(--gold), #b8941f);
+  color: var(--dark); padding: 16px 24px;
+  border-radius: 12px; font-weight: 600; font-size: 14px;
+  z-index: 3000; animation: slideInRight 0.4s ease;
+  box-shadow: 0 10px 40px rgba(212,175,55,0.3);
+  display: flex; align-items: center; gap: 10px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(10px); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .navbar { padding: 12px 20px; }
+  .nav-links {
+    position: fixed; top: 0; right: -100%;
+    width: 75%; height: 100vh;
+    background: rgba(15,15,26,0.98);
+    backdrop-filter: blur(20px);
+    flex-direction: column; justify-content: center;
+    padding: 40px; transition: 0.4s;
+  }
+  .nav-links.open { right: 0; }
+  .hamburger { display: flex; }
+  .section { padding: 60px 20px; }
+  .appointment-container { grid-template-columns: 1fr; }
+  .location-container { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .pricing-card.featured { transform: scale(1); }
+  .form-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .footer-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 36px; }
+}
+
+.fade-section { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+.fade-section.visible { opacity: 1; transform: translateY(0); }
+
+/* 3D FLOATING ELEMENTS */
+.floating-3d {
+  position: absolute;
+  border: 1px solid rgba(212,175,55,0.15);
+  border-radius: 50%;
+  animation: float 6s ease-in-out infinite;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<canvas id="three-canvas"></canvas>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// Three.js Background
+(function initThreeBackground() {
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 5;
+
+  // Particles
+  const particleCount = 500;
+  const geometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const goldColor = new THREE.Color(0xD4AF37);
+
+  for (let i = 0; i < particleCount; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 20;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 20;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+    const c = goldColor.clone().offsetHSL(Math.random() * 0.1 - 0.05, 0, Math.random() * 0.3 - 0.15);
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({ size: 0.02, vertexColors: true, transparent: true, opacity: 0.6 });
+  const particles = new THREE.Points(geometry, material);
+  scene.add(particles);
+
+  // Torus
+  const torusGeo = new THREE.TorusKnotGeometry(1.5, 0.4, 100, 16, 2, 3);
+  const torusMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, wireframe: true, transparent: true, opacity: 0.12 });
+  const torus = new THREE.Mesh(torusGeo, torusMat);
+  scene.add(torus);
+
+  // Sphere
+  const sphereGeo = new THREE.IcosahedronGeometry(2, 1);
+  const sphereMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, wireframe: true, transparent: true, opacity: 0.06 });
+  const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+  scene.add(sphere);
+
+  // Lights
+  const light1 = new THREE.PointLight(0xD4AF37, 2, 50);
+  light1.position.set(5, 5, 5);
+  scene.add(light1);
+  const light2 = new THREE.PointLight(0xe94560, 1.5, 50);
+  light2.position.set(-5, -5, 5);
+  scene.add(light2);
+
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = Date.now() * 0.001;
+    torus.rotation.x = t * 0.2; torus.rotation.y = t * 0.3;
+    sphere.rotation.x = t * 0.1; sphere.rotation.z = t * 0.15;
+    particles.rotation.y = t * 0.05;
+    camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.02;
+    camera.position.y += (-mouseY * 0.5 - camera.position.y) * 0.02;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// App Component
+function App() {
+  const [scrolled, setScrolled] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [loginTab, setLoginTab] = useState('login');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [appointmentForm, setAppointmentForm] = useState({
+    name: '', phone: '', email: '', service: '', stylist: '', date: '', time: '', notes: ''
+  });
+  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [registerForm, setRegisterForm] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' });
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+
+    setTimeout(() => {
+      document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
+    }, 100);
+
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (loginForm.email && loginForm.password) {
+      setUser({ name: loginForm.email.split('@')[0], email: loginForm.email });
+      setShowLogin(false);
+      showToast('🎉 Welcome back to Vinay Salon!');
+    }
+  };
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+    if (registerForm.name && registerForm.email && registerForm.password === registerForm.confirmPassword) {
+      setUser({ name: registerForm.name, email: registerForm.email });
+      setShowLogin(false);
+      showToast('🎉 Account created! Welcome to Vinay Salon!');
+    }
+  };
+
+  const handleAppointment = (e) => {
+    e.preventDefault();
+    if (appointmentForm.name && appointmentForm.phone && appointmentForm.service && appointmentForm.date && appointmentForm.time) {
+      showToast('✅ Appointment booked successfully! We will confirm shortly.');
+      setAppointmentForm({ name: '', phone: '', email: '', service: '', stylist: '', date: '', time: '', notes: '' });
+    }
+  };
+
+  const hairstyles = [
+    { name: 'Classic Taper Fade', desc: 'Clean and sharp taper with precision cutting', price: '₹399', icon: '✂️' },
+    { name: 'Textured Crop', desc: 'Modern textured top with low fade', price: '₹499', icon: '💇' },
+    { name: 'Pompadour Style', desc: 'Voluminous pompadour with side part', price: '₹599', icon: '👑' },
+    { name: 'Buzz Cut', desc: 'Fresh buzz cut with sharp line-up', price: '₹299', icon: '⚡' },
+    { name: 'Man Bun', desc: 'Stylish man bun with fade undercut', price: '₹449', icon: '🔥' },
+    { name: 'Mohawk Fade', desc: 'Bold mohawk with skin fade sides', price: '₹549', icon: '💪' },
+  ];
+
+  const pricingPlans = [
+    {
+      name: 'Essential', price: '499', period: '/visit',
+      features: ['Hair Wash & Cut', 'Basic Styling', 'Beard Trim', 'Complimentary Tea'],
+    },
+    {
+      name: 'Premium', price: '999', period: '/visit', featured: true,
+      features: ['Hair Spa Treatment', 'Premium Haircut', 'Hot Towel Shave', 'Scalp Massage', 'Face Pack', 'Premium Products'],
+    },
+    {
+      name: 'Royal', price: '1999', period: '/visit',
+      features: ['All Premium Services', 'Keratin Treatment', 'Color & Highlights', 'Head & Shoulder Massage', 'Luxury Products', 'Personal Stylist'],
+    },
+  ];
+
+  return (
+    <div>
+      {/* Navbar */}
+      <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+        <a className="nav-logo" href="#top">Vinay <span>Salon</span></a>
+        <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
+          <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
+          <a href="#hairstyles" onClick={() => setMenuOpen(false)}>Hairstyles</a>
+          <a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
+          <a href="#reviews" onClick={() => setMenuOpen(false)}>Reviews</a>
+          <a href="#location" onClick={() => setMenuOpen(false)}>Location</a>
+          <a href="#appointment" onClick={() => setMenuOpen(false)}>Book</a>
+          {user ? (
+            <span style={{color: 'var(--gold)', fontWeight: 600, fontSize: 14}}>
+              <i className="fas fa-user" style={{marginRight: 6}}></i>{user.name}
+            </span>
+          ) : (
+            <button className="nav-btn" onClick={() => { setShowLogin(true); setMenuOpen(false); }}>
+              Login
+            </button>
+          )}
+        </div>
+        <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
+          <span></span><span></span><span></span>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="hero" id="top">
+        <div className="hero-content">
+          <div className="hero-badge">✨ Premium Grooming Experience</div>
+          <h1>Vinay Salon</h1>
+          <p>Where Style Meets Elegance. Experience world-class grooming with our expert stylists and premium products.</p>
+          <div className="hero-buttons">
+            <button className="btn-primary" onClick={() => document.getElementById('appointment').scrollIntoView({behavior:'smooth'})}>
+              <i className="fas fa-calendar-check" style={{marginRight: 8}}></i>Book Now
+            </button>
+            <button className="btn-secondary" onClick={() => document.getElementById('services').scrollIntoView({behavior:'smooth'})}>
+              Explore Services
+            </button>
+          </div>
+        </div>
+        <div className="scroll-indicator">
+          <i className="fas fa-chevron-down"></i>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="section fade-section" id="services">
+        <div className="section-header">
+          <h2>Our Services</h2>
+          <p>Discover our range of premium grooming services designed for the modern gentleman</p>
+          <div className="section-line"></div>
+        </div>
+        <div className="features-grid">
+          {[
+            { icon: 'fa-cut', title: 'Precision Haircuts', desc: 'Expert barbers delivering tailored cuts that complement your face shape and style preferences.' },
+            { icon: 'fa-paint-brush', title: 'Hair Coloring', desc: 'Premium color treatments using international brands for a fresh, vibrant look.' },
+            { icon: 'fa-spa', title: 'Hair Spa & Treatment', desc: 'Deep conditioning and scalp treatments for healthy, lustrous hair.' },
+            { icon: 'fa-user-tie', title: 'Beard Grooming', desc: 'Precision beard shaping, hot towel shaves, and premium beard oil treatments.' },
+            { icon: 'fa-hand-sparkles', title: 'Facial Treatments', desc: 'Rejuvenating facials and skincare treatments for a radiant glow.' },
+            { icon: 'fa-gem', title: 'Bridal Packages', desc: 'Exclusive grooming packages for grooms and groomsmen on special occasions.' },
+          ].map((f, i) => (
+            <div className="feature-card" key={i}>
+              <div className="feature-icon"><i className={`fas ${f.icon}`}></i></div>
+              <h3>{f.title}</h3>
+              <p>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Hairstyles */}
+      <section className="section fade-section" id="hairstyles">
+        <div className="section-header">
+          <h2>Trending Hairstyles</h2>
+          <p>Explore our curated collection of the most popular and stylish haircut designs</p>
+          <div className="section-line"></div>
+        </div>
+        <div className="hairstyles-grid">
+          {hairstyles.map((h, i) => (
+            <div className="hairstyle-card" key={i}
+              onClick={() => {
+                document.getElementById('appointment').scrollIntoView({behavior:'smooth'});
+                setAppointmentForm({...appointmentForm, service: h.name});
+              }}>
+              <div className="hairstyle-placeholder">{h.icon}</div>
+              <div className="hairstyle-overlay">
+                <h3>{h.name}</h3>
+                <p>{h.desc}</p>
+                <span className="hairstyle-price">Starting {h.price}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section className="section fade-section" id="pricing">
+        <div className="section-header">
+          <h2>Our Pricing</h2>
+          <p>Transparent pricing for premium quality services. Choose the plan that suits you best.</p>
+          <div className="section-line"></div>
+        </div>
+        <div className="pricing-grid">
+          {pricingPlans.map((p, i) => (
+            <div className={`pricing-card ${p.featured ? 'featured' : ''}`} key={i}>
+              {p.featured && <div className="pricing-badge">Most Popular</div>}
+              <h3>{p.name}</h3>
+              <div className="price"><span>₹</span>{p.price}<span>{p.period}</span></div>
+              <ul>
+                {p.features.map((f, j) => (
+                  <li key={j}><i className="fas fa-check-circle"></i>{f}</li>
+                ))}
+              </ul>
+              <button className="pricing-btn"
+                onClick={() => {
+                  document.getElementById('appointment').scrollIntoView({behavior:'smooth'});
+                  setAppointmentForm({...appointmentForm, service: p.name + ' Package'});
+                }}>
+                Book Now
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Reviews */}
+      <section className="section fade-section" id="reviews">
+        <div className="section-header">
+          <h2>Client Reviews</h2>
+          <p>See what our valued clients have to say about their experience</p>
+          <div className="section-line"></div>
+        </div>
+        <div className="reviews-grid">
+          {[
+            { name: 'Rahul Sharma', initial: 'R', stars: 5, text: '"Best salon experience ever! The haircut was exactly what I wanted. The ambiance is amazing and the staff is incredibly professional."', time: '2 days ago' },
+            { name: 'Amit Patel', initial: 'A', stars: 5, text: '"Vinay Salon never disappoints. I have been a regular for 2 years now. The quality of service is consistently outstanding."', time: '1 week ago' },
+            { name: 'Vikram Singh', initial: 'V', stars: 5, text: '"Got the Premium package and it was worth every penny. The hair spa treatment was incredibly relaxing. Highly recommend!"', time: '3 days ago' },
+          ].map((r, i) => (
+            <div className="review-card" key={i}>
+              <div className="review-stars">
+                {'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}
+              </div>
+              <p className="review-text">{r.text}</p>
+              <div className="reviewer">
+                <div className="reviewer-avatar">{r.initial}</div>
+                <div className="reviewer-info">
+                  <h4>{r.name}</h4>
+                  <p>{r.time}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Appointment */}
+      <section className="section fade-section" id="appointment">
+        <div className="section-header">
+          <h2>Book Appointment</h2>
+          <p>Schedule your visit and let our experts take care of your grooming needs</p>
+          <div className="section-line"></div>
+        </div>
+        <div className="appointment-container">
+          <div className="appointment-info">
+            <h3><i className="fas fa-clock" style={{marginRight: 10}}></i>Why Book Online?</h3>
+            <p>Skip the queue and guarantee your preferred time slot with our easy online booking system.</p>
+            <div className="info-items">
+              <div className="info-item">
+                <i className="fas fa-check-circle"></i>
+                <span>Instant confirmation via SMS & Email</span>
+              </div>
+              <div className="info-item">
+                <i className="fas fa-check-circle"></i>
+                <span>Choose your preferred stylist</span>
+              </div>
+              <div className="info-item">
+                <i className="fas fa-check-circle"></i>
+                <span>Free rescheduling up to 2 hours before</span>
+              </div>
+              <div className="info-item">
+                <i className="fas fa-check-circle"></i>
+                <span>Exclusive online booking discounts</span>
+              </div>
+              <div className="info-item">
+                <i className="fas fa-check-circle"></i>
+                <span>Priority seating for members</span>
+              </div>
+            </div>
+            <div style={{marginTop: 25, padding: 20, background: 'rgba(212,175,55,0.1)', borderRadius: 12, border: '1px solid rgba(212,175,55,0.2)'}}>
+              <p style={{color: 'var(--gold)', fontWeight: 600, fontSize: 14, margin: 0}}>
+                <i className="fas fa-phone" style={{marginRight: 8}}></i>
+                Quick Book: +91 98765 43210
+              </p>
+            </div>
+          </div>
+          <form className="appointment-form" onSubmit={handleAppointment}>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Full Name *</label>
+                <input type="text" placeholder="John Doe" required
+                  value={appointmentForm.name}
+                  onChange={e => setAppointmentForm({...appointmentForm, name: e.target.value})} />
+              </div>
+              <div className="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" placeholder="+91 98765 43210" required
+                  value={appointmentForm.phone}
+                  onChange={e => setAppointmentForm({...appointmentForm, phone: e.target.value})} />
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Email Address</label>
+              <input type="email" placeholder="john@example.com"
+                value={appointmentForm.email}
+                onChange={e => setAppointmentForm({...appointmentForm, email: e.target.value})} />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Service *</label>
+                <select required value={appointmentForm.service}
+                  onChange={e => setAppointmentForm({...appointmentForm, service: e.target.value})}>
+                  <option value="">Select Service</option>
+                  {hairstyles.map(h => <option key={h.name} value={h.name}>{h.name} - {h.price}</option>)}
+                  <option value="Essential Package">Essential Package - ₹499</option>
+                  <option value="Premium Package">Premium Package - ₹999</option>
+                  <option value="Royal Package">Royal Package - ₹1999</option>
+                  <option value="Beard Grooming">Beard Grooming - ₹349</option>
+                  <option value="Hair Spa">Hair Spa - ₹699</option>
+                  <option value="Facial Treatment">Facial Treatment - ₹599</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Preferred Stylist</label>
+                <select value={appointmentForm.stylist}
+                  onChange={e => setAppointmentForm({...appointmentForm, stylist: e.target.value})}>
+                  <option value="">No Preference</option>
+                  <option value="Vinay">Vinay (Senior Stylist)</option>
+                  <option value="Raj">Raj (Color Specialist)</option>
+                  <option value="Priya">Priya (Hair Spa Expert)</option>
+                  <option value="Arun">Arun (Beard Specialist)</option>
+                </select>
+              </div>
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Date *</label>
+                <input type="date" required
+                  value={appointmentForm.date}
+                  onChange={e => setAppointmentForm({...appointmentForm, date: e.target.value})} />
+              </div>
+              <div className="form-group">
+                <label>Time *</label>
+                <select required value={appointmentForm.time}
+                  onChange={e => setAppointmentForm({...appointmentForm, time: e.target.value})}>
+                  <option value="">Select Time</option>
+                  <option value="10:00">10:00 AM</option>
+                  <option value="11:00">11:00 AM</option>
+                  <option value="12:00">12:00 PM</option>
+                  <option value="13:00">1:00 PM</option>
+                  <option value="14:00">2:00 PM</option>
+                  <option value="15:00">3:00 PM</option>
+                  <option value="16:00">4:00 PM</option>
+                  <option value="17:00">5:00 PM</option>
+                  <option value="18:00">6:00 PM</option>
+                  <option value="19:00">7:00 PM</option>
+                  <option value="20:00">8:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Special Notes</label>
+              <textarea placeholder="Any specific requests or preferences..."
+                value={appointmentForm.notes}
+                onChange={e => setAppointmentForm({...appointmentForm, notes: e.target.value})}></textarea>
+            </div>
+            <button type="submit" className="submit-btn">
+              <i className="fas fa-calendar-check" style={{marginRight: 8}}></i>
+              Confirm Appointment
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* Location */}
+      <section className="section fade-section" id="location">
+        <div className="section-header">
+          <h2>Find Us</h2>
+          <p>Visit our salon and experience premium grooming in a luxurious setting</p>
+          <div className="section-line"></div>
+        </div>
+        <div className="location-container">
+          <div className="map-container">
+            <div className="map-placeholder">
+              <i className="fas fa-map-marker-alt"></i>
+              <p>123 MG Road, Connaught Place</p>
+              <p style={{color:'var(--gold)'}}>New Delhi, India - 110001</p>
+              <button className="btn-primary" style={{marginTop: 10, fontSize: 12, padding: '10px 24px'}}
+                onClick={() => window.open('https://maps.google.com', '_blank')}>
+                <i className="fas fa-directions" style={{marginRight: 6}}></i>Get Directions
+              </button>
+            </div>
+          </div>
+          <div className="location-details">
+            <div className="location-card">
+              <h4><i className="fas fa-map-marker-alt"></i> Main Branch</h4>
+              <p>123 MG Road, Connaught Place, New Delhi, India - 110001</p>
+            </div>
+            <div className="location-card">
+              <h4><i className="fas fa-clock"></i> Working Hours</h4>
+              <p>Mon - Sat: 10:00 AM - 9:00 PM<br/>Sunday: 11:00 AM - 7:00 PM</p>
+            </div>
+            <div className="location-card">
+              <h4><i className="fas fa-phone"></i> Contact Us</h4>
+              <p>Phone: +91 98765 43210<br/>Email: info@vinaysalon.com</p>
+            </div>
+            <div className="location-card">
+              <h4><i className="fas fa-parking"></i> Parking</h4>
+              <p>Free parking available for all customers. Valet service on weekends.</p>
+            </div>
+            <div className="location-card">
+              <h4><i className="fas fa-subway"></i> How to Reach</h4>
+              <p>Nearest Metro: Rajiv Chowk (Blue/Yellow Line)<br/>Just 2 min walk from Gate No. 6</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="footer">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <h3>Vinay Salon</h3>
+            <p>Premium grooming destination for the modern gentleman. Experience world-class services with our expert stylists since 2015.</p>
+            <div className="footer-socials">
+              <a href="#"><i className="fab fa-facebook-f"></i></a>
+              <a href="#"><i className="fab fa-instagram"></i></a>
+              <a href="#"><i className="fab fa-twitter"></i></a>
+              <a href="#"><i className="fab fa-youtube"></i></a>
+              <a href="#"><i className="fab fa-whatsapp"></i></a>
+            </div>
+          </div>
+          <div className="footer-col">
+            <h4>Quick Links</h4>
+            <a href="#services">Our Services</a>
+            <a href="#hairstyles">Hairstyles</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#appointment">Book Appointment</a>
+            <a href="#reviews">Reviews</a>
+          </div>
+          <div className="footer-col">
+            <h4>Services</h4>
+            <a href="#">Haircuts & Styling</a>
+            <a href="#">Beard Grooming</a>
+            <a href="#">Hair Spa</a>
+            <a href="#">Color & Highlights</a>
+            <a href="#">Facial Treatments</a>
+          </div>
+          <div className="footer-col">
+            <h4>Contact</h4>
+            <a href="#"><i className="fas fa-map-marker-alt" style={{marginRight: 8}}></i>123 MG Road, Delhi</a>
+            <a href="#"><i className="fas fa-phone" style={{marginRight: 8}}></i>+91 98765 43210</a>
+            <a href="#"><i className="fas fa-envelope" style={{marginRight: 8}}></i>info@vinaysalon.com</a>
+            <a href="#"><i className="fas fa-clock" style={{marginRight: 8}}></i>10AM - 9PM</a>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <p>&copy; 2024 <span>Vinay Salon</span>. All Rights Reserved.</p>
+          <p>Crafted with <span style={{color: 'var(--accent)'}}>❤</span> for Premium Grooming</p>
+        </div>
+      </footer>
+
+      {/* Login Modal */}
+      {showLogin && (
+        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setShowLogin(false); }}>
+          <div className="modal">
+            <button className="modal-close" onClick={() => setShowLogin(false)}>
+              <i className="fas fa-times"></i>
+            </button>
+            <h2>Welcome Back</h2>
+            <p className="subtitle">Login to access exclusive offers</p>
+            <div className="modal-tabs">
+              <button className={`modal-tab ${loginTab === 'login' ? 'active' : ''}`}
+                onClick={() => setLoginTab('login')}>Login</button>
+              <button className={`modal-tab ${loginTab === 'register' ? 'active' : ''}`}
+                onClick={() => setLoginTab('register')}>Register</button>
+            </div>
+
+            {loginTab === 'login' ? (
+              <form onSubmit={handleLogin}>
+                <div className="social-login">
+                  <button type="button" className="social-btn"><i className="fab fa-google"></i></button>
+                  <button type="button" className="social-btn"><i className="fab fa-facebook-f"></i></button>
+                  <button type="button" className="social-btn"><i className="fab fa-apple"></i></button>
+                </div>
+                <div className="divider"><span>or continue with email</span></div>
+                <div className="form-group">
+                  <label>Email Address</label>
+                  <input type="email" placeholder="Enter your email" required
+                    value={loginForm.email}
+                    onChange={e => setLoginForm({...loginForm, email: e.target.value})} />
+                </div>
+                <div className="form-group">
+                  <label>Password</label>
+                  <input type="password" placeholder="Enter your password" required
+                    value={loginForm.password}
+                    onChange={e => setLoginForm({...loginForm, password: e.target.value})} />
+                </div>
+                <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom: 20}}>
+                  <label style={{display:'flex', alignItems:'center', gap: 8, color:'#888', fontSize: 13, cursor:'pointer'}}>
+                    <input type="checkbox" style={{accentColor: 'var(--gold)'}} /> Remember me
+                  </label>
+                  <a href="#" style={{color:'var(--gold)', fontSize: 13, textDecoration: 'none'}}>Forgot Password?</a>
+                </div>
+                <button type="submit" className="submit-btn">Login</button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister}>
+                <div className="form-group">
+                  <label>Full Name</label>
+                  <input type="text" placeholder="Enter your full name" required
+                    value={registerForm.name}
+                    onChange={e => setRegisterForm({...registerForm, name: e.target.value})} />
+                </div>
+                <div className="form-group">
+                  <label>Email Address</label>
+                  <input type="email" placeholder="Enter your email" required
+                    value={registerForm.email}
+                    onChange={e => setRegisterForm({...registerForm, email: e.target.value})} />
+                </div>
+                <div className="form-group">
+                  <label>Phone Number</label>
+                  <input type="tel" placeholder="+91 XXXXX XXXXX"
+                    value={registerForm.phone}
+                    onChange={e => setRegisterForm({...registerForm, phone: e.target.value})} />
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="Password" required
+                      value={registerForm.password}
+                      onChange={e => setRegisterForm({...registerForm, password: e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label>Confirm</label>
+                    <input type="password" placeholder="Confirm password" required
+                      value={registerForm.confirmPassword}
+                      onChange={e => setRegisterForm({...registerForm, confirmPassword: e.target.value})} />
+                  </div>
+                </div>
+                <button type="submit" className="submit-btn" style={{marginTop: 5}}>Create Account</button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Toast */}
+      {toast && (
+        <div className="toast">
+          <i className="fas fa-bell"></i> {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
